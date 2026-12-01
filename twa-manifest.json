@@ -1,0 +1,42 @@
+{
+  "packageId": "io.instantwallet",
+  "host": "instantwallet.io",
+  "name": "Instant Wallet",
+  "launcherName": "Instant",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#f4f4f1",
+  "themeColorDark": "#f4f4f1",
+  "navigationColor": "#f4f4f1",
+  "navigationColorDark": "#f4f4f1",
+  "navigationDividerColor": "#f4f4f1",
+  "navigationDividerColorDark": "#f4f4f1",
+  "backgroundColor": "#f4f4f1",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://instantwallet.io/icons/icon-512.png",
+  "maskableIconUrl": "https://instantwallet.io/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://instantwallet.io/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://instantwallet.io/",
+  "minSdkVersion": 23,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

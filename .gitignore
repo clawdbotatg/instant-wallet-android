@@ -1,0 +1,23 @@
+# signing keys: never commit
+*.keystore
+*.jks
+*.p12
+keystore.properties
+
+# Bubblewrap output (rebuilt from twa-manifest.json)
+/app/
+/build/
+/gradle/
+/.gradle/
+/gradlew
+/gradlew.bat
+/build.gradle
+/settings.gradle
+/gradle.properties
+/manifest-checksum.txt
+/store_icon.png
+*.apk
+*.aab
+*.idsig
+.DS_Store
+HANDOFF-*.md
