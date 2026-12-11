@@ -24,8 +24,7 @@
 - [ ] A claim link opens in the app.
 - [ ] A wallet saved in Chrome is there in the app.
 - [ ] Pull down: Chrome reloads the whole page. Decide if that's fine.
-- [ ] **Wedgie over USB-C.** Unknown. The iPhone app uses native code for this and a TWA can't.
-      Try the site's own USB path in Chrome on Android. If it fails, ship without it and decide later.
+- [ ] **Wedgie over USB-C.** See "Wedgie" at the end.
 
 ## 4. Play Console
 
@@ -48,3 +47,22 @@ Account: **InstantWallet**, organization (BuidlGuidl DAO LLC), on austin.griffit
 
 - Wedgie support, if section 3 shows the web path doesn't work.
 - Link to the Play listing from the site.
+
+## Wedgie
+
+Tried on the Galaxy A16 (12-11). The phone sees the wedgie (serial port and drive).
+The page can't use it: in the app (Samsung Internet) the USB picker never shows; in Chrome the page opens
+the wedgie but can't claim the serial port (the phone's own serial driver seems to hold it; not proven).
+A page also can't write a file to the drive here, so the iPhone file trick needs the app too.
+
+So the app talks to the wedgie, and the page hands it the request by a link (like the widget link).
+
+- [ ] 1. Prove it: a test screen in the app takes the serial port and sends `hello`. A reply = go on.
+      No reply = try the drive from the app instead.
+- [ ] 2. `WedgieActivity`: opened by `instantwallet://wedgie?ask=<nonce>&line=<json>`. Shows "Check your wedgie",
+      sends the line (in pieces if over 6 KB), waits up to 2 minutes for the signature.
+- [ ] 3. Back to the page: reopen the wallet with the answer in the link. The page parks the send before
+      leaving and picks it up on return. Check the link's nonce both ways.
+- [ ] 4. Site: when in the Android app, the wedgie step shows a button that opens the link (needs a tap).
+- [ ] 5. Test on the Galaxy: sign a real send with a wedgie. Refuse one. Unplug mid-way.
+- [ ] 6. Later: firmware and app update from the phone.
