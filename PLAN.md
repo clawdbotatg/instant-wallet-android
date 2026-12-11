@@ -6,14 +6,14 @@
 - [x] Make the upload key (`upload.keystore`, alias `upload`). Save the passwords.
 - [x] `bubblewrap update && bubblewrap build`. Check `twa-manifest.json` still passes Bubblewrap's checks
       (written by hand, not yet run).
-- [ ] Install the APK on a real Android phone.
+- [x] Install the APK on a real Android phone (Galaxy A16, 12-10).
 
 ## 2. Site (instant-wallet repo)
 
 - [x] (upload key done; Play's key still to add) Add `web/app/.well-known/assetlinks.json/route.ts`, next to the Apple file. It names
       `io.instantwallet` and two fingerprints: the upload key (local builds) and Play's app signing key
       (store builds; from Play Console → Test and release → App integrity).
-- [ ] Check: the app opens with no URL bar.
+- [x] Check: the app opens with no URL bar (Galaxy A16, in Samsung Internet).
 
 ## 3. Test on a real phone
 
