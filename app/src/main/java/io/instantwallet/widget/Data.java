@@ -2,10 +2,19 @@ package io.instantwallet.widget;
 
 import android.content.Context;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Shader;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -30,7 +39,7 @@ final class Data {
 
     /** One coin, summed over every network it is held on. */
     static final class Coin {
-        String symbol, key;
+        String symbol, key, logo;
         double amount, usd;
         Double price;
         boolean stable;
@@ -44,8 +53,9 @@ final class Data {
     }
 
     static final class Row {
-        String symbol, value;
+        String symbol, value, logo;
         Double change;
+        double[] points = new double[0];
     }
 
     /** What a widget draws. */
@@ -55,6 +65,7 @@ final class Data {
         String value = "";
         Double change;
         double[] points = new double[0];
+        String low, high;
         List<Row> rows = new ArrayList<>();
     }
 
@@ -132,6 +143,7 @@ final class Data {
             if (!address.equals(Store.address(c))) return false;     // the wallet changed while we read
             Store.box(c).edit().putString("snapshot", pack(s)).apply();
             readHistory(c, s);
+            for (int i = 0; i < s.coins.size() && i < 8; i++) readLogo(c, s.coins.get(i).logo);
             return true;
         } catch (Exception e) {
             return false;
@@ -172,12 +184,64 @@ final class Data {
             k.amount = amount;
             k.usd = usd;
             k.price = price;
+            k.logo = a.isNull("logo") ? null : a.optString("logo");
             k.key = a.optInt("chainId") + ":" + (token.equals("0x0000000000000000000000000000000000000000") ? "eth" : token);
             k.stable = sym.matches("^(USDC|USDT|DAI|USDBC|USDS|PYUSD|XDAI)$");
             out.add(k);
         }
         Collections.sort(out, (x, y) -> Double.compare(y.usd, x.usd));
         return out;
+    }
+
+    // ---- coin pictures
+
+    private static File logoFile(Context c, String url) {
+        long h = 0xcbf29ce484222325L;     // FNV-1a
+        for (byte x : url.getBytes()) h = (h ^ (x & 0xff)) * 0x100000001b3L;
+        return new File(new File(c.getCacheDir(), "coin-pictures"), Long.toHexString(h) + ".png");
+    }
+
+    private static String logoUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        String url = path.startsWith("/") ? SITE + path : path;
+        return url.startsWith("https://") ? url : null;
+    }
+
+    /** A coin's picture, small and round, kept on the phone for 30 days so a refresh downloads none. */
+    private static void readLogo(Context c, String path) {
+        String url = logoUrl(path);
+        if (url == null) return;
+        File f = logoFile(c, url);
+        if (f.exists() && System.currentTimeMillis() - f.lastModified() < 30L * 86_400_000) return;
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(url).openConnection();
+            con.setConnectTimeout(6000);
+            con.setReadTimeout(6000);
+            if (con.getResponseCode() != 200) return;
+            Bitmap raw;
+            try (InputStream in = con.getInputStream()) { raw = BitmapFactory.decodeStream(in); }
+            if (raw == null) return;
+            int side = 96;
+            Bitmap out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            BitmapShader sh = new BitmapShader(Bitmap.createScaledBitmap(raw, side, side, true), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            p.setShader(sh);
+            new Canvas(out).drawCircle(side / 2f, side / 2f, side / 2f, p);
+            f.getParentFile().mkdirs();
+            try (FileOutputStream o = new FileOutputStream(f)) { out.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        } catch (Exception ignored) {
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
+    /** The kept picture, or null (the row draws the coin's first letter). No network. */
+    static Bitmap logo(Context c, String path) {
+        String url = logoUrl(path);
+        if (url == null) return null;
+        File f = logoFile(c, url);
+        return f.exists() ? BitmapFactory.decodeFile(f.getPath()) : null;
     }
 
     // ---- kept on the phone
@@ -188,6 +252,7 @@ final class Data {
             JSONObject o = new JSONObject().put("symbol", k.symbol).put("key", k.key).put("amount", k.amount)
                     .put("usd", k.usd).put("stable", k.stable);
             if (k.price != null) o.put("price", k.price);
+            if (k.logo != null) o.put("logo", k.logo);
             coins.put(o);
         }
         return new JSONObject().put("address", s.address).put("at", s.at).put("total", s.total).put("coins", coins).toString();
@@ -214,6 +279,7 @@ final class Data {
                 k.usd = j.optDouble("usd", 0);
                 k.price = j.has("price") ? j.optDouble("price") : null;
                 k.stable = j.optBoolean("stable");
+                k.logo = j.has("logo") ? j.optString("logo") : null;
                 s.coins.add(k);
             }
             return s;
@@ -335,12 +401,20 @@ final class Data {
         card.value = Money.usd(s.total);
         card.points = totals;
         card.change = change(totals);
-        for (int i = 0; i < s.coins.size() && i < 3; i++) {
+        if (totals.length > 1) {
+            double lo = totals[0], hi = totals[0];
+            for (double t : totals) { lo = Math.min(lo, t); hi = Math.max(hi, t); }
+            card.low = Money.usd(lo);
+            card.high = Money.usd(hi);
+        }
+        for (int i = 0; i < s.coins.size() && i < 8; i++) {
             Coin k = s.coins.get(i);
             Row r = new Row();
             r.symbol = k.symbol;
+            r.logo = k.logo;
             r.value = Money.usd(k.usd);
-            r.change = k.stable ? Double.valueOf(0) : change(second(series.get(i)));
+            r.points = second(series.get(i));
+            r.change = k.stable ? Double.valueOf(0) : change(r.points);
             card.rows.add(r);
         }
         return card;

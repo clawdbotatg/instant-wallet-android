@@ -52,7 +52,8 @@ Bump `versionCode` in `app/build.gradle` for every upload.
   offers a green button, a link back: `instantwallet://wallet?ask=<that number>&address=0x…`
   (`LinkActivity`; the page's side is `web/components/safe/AndroidWidget.tsx` in the site's repo).
   Without the right number nothing changes, so no other site can point the widget at another wallet.
-- Not yet: one coin, hide my amounts, coin pictures, the Receive and Buttons widgets.
+- Stretched tall, the widget adds coin rows with pictures and Send, Receive and Swap buttons.
+- Not yet: one coin, hide my amounts, separate Receive and Buttons widgets.
 
 ## Signing key
 

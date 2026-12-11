@@ -6,5 +6,5 @@
     <color name="widget_down">#F55C54</color>
     <color name="widget_top">#242424</color>
     <color name="widget_bottom">#121212</color>
-    <color name="widget_dot">#40999994</color>
+    <color name="widget_line">#26999994</color>
 </resources>

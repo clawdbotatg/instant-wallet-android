@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget: its rounded background, and one picture over it (widget/Draw.java draws everything).
+     The tall shape draws Send, Receive and Swap along the bottom: the three clear views here are their taps
+     (16dp in from the edges, 60dp high, 10dp apart: Draw.PAD, BUTTON_H, BUTTON_GAP). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:clipToOutline="true">
+    <ImageView android:id="@+id/face" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:importantForAccessibility="yes" />
+    <LinearLayout android:id="@+id/buttons" android:layout_width="match_parent" android:layout_height="60dp"
+        android:layout_gravity="bottom" android:layout_margin="16dp" android:orientation="horizontal" android:visibility="gone">
+        <FrameLayout android:id="@+id/send" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:contentDescription="@string/widget_send" />
+        <FrameLayout android:id="@+id/receive" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:contentDescription="@string/widget_receive" />
+        <FrameLayout android:id="@+id/swap" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:contentDescription="@string/widget_swap" />
+    </LinearLayout>
+</FrameLayout>

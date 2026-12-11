@@ -25,9 +25,4 @@ final class Money {
         double p = Math.abs(v * 100);
         return String.format(Locale.US, p >= 100 ? "%.0f%%" : p >= 10 ? "%.1f%%" : "%.2f%%", p);
     }
-
-    /** ▲ 1.20% or ▼ 0.40%. */
-    static String move(double v) {
-        return (v < 0 ? "▼ " : "▲ ") + percent(v);
-    }
 }

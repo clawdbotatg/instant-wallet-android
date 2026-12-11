@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.concurrent.ExecutorService;
@@ -100,47 +101,38 @@ public class BalanceWidget extends AppWidgetProvider {
         Intent open = new Intent(Intent.ACTION_VIEW, open(c, Uri.parse(Data.SITE + "/"), true), c, LauncherActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent tap = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        float dp = c.getResources().getDisplayMetrics().density;
         for (int id : ids) {
             Bundle o = m.getAppWidgetOptions(id);
+            // the widget's size standing up: the least width and the most height the home screen gives it
             int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 150);
             int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 150);
-            RemoteViews v = card.state == Data.Card.OK ? balance(c, card, w, h, dp) : note(c, card.state);
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+            v.setImageViewBitmap(R.id.face, Draw.card(c, card, w, h));
+            v.setContentDescription(R.id.face, said(c, card));
             v.setOnClickPendingIntent(android.R.id.background, tap);
+            // the tall shape's Send, Receive and Swap: each opens the wallet page on that screen (?open=)
+            boolean buttons = card.state == Data.Card.OK && w >= 250 && h >= Draw.BUTTONS_AT;
+            v.setViewVisibility(R.id.buttons, buttons ? View.VISIBLE : View.GONE);
+            if (buttons) {
+                v.setOnClickPendingIntent(R.id.send, screen(c, 10, "send"));
+                v.setOnClickPendingIntent(R.id.receive, screen(c, 11, "receive"));
+                v.setOnClickPendingIntent(R.id.swap, screen(c, 12, "swap"));
+            }
             m.updateAppWidget(id, v);
         }
     }
 
-    private static RemoteViews note(Context c, int state) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_note);
-        boolean none = state == Data.Card.NO_WALLET;
-        v.setTextViewText(R.id.title, c.getString(none ? R.string.widget_none : R.string.widget_offline));
-        v.setTextViewText(R.id.words, c.getString(none ? R.string.widget_none_words : R.string.widget_offline_words));
-        return v;
+    private static PendingIntent screen(Context c, int code, String name) {
+        Uri u = open(c, Uri.parse(Data.SITE + "/").buildUpon().appendQueryParameter("open", name).build(), false);
+        Intent i = new Intent(Intent.ACTION_VIEW, u, c, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static RemoteViews balance(Context c, Data.Card card, int w, int h, float dp) {
-        boolean wide = w >= 250 && !card.rows.isEmpty();
-        RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.widget_balance_wide : R.layout.widget_balance);
-        int color = c.getColor(card.change != null && card.change < 0 ? R.color.widget_down : R.color.widget_up);
-        v.setTextViewText(R.id.value, card.value);
-        v.setTextViewText(R.id.change, card.change == null ? "" : Money.move(card.change));
-        v.setTextColor(R.id.change, color);
-        // the graph fills what is left under the words: about 28dp of padding and 76dp of words
-        int gw = (wide ? w / 2 : w) - 20, gh = Math.max(h - 104, 24);
-        v.setImageViewBitmap(R.id.spark, Spark.draw(card.points, color, Math.round(gw * dp), Math.round(gh * dp), dp));
-        if (wide) {
-            v.removeAllViews(R.id.rows);
-            for (Data.Row r : card.rows) {
-                RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_row);
-                row.setTextViewText(R.id.letter, r.symbol.isEmpty() ? "" : r.symbol.substring(0, 1).toUpperCase());
-                row.setTextViewText(R.id.symbol, r.symbol);
-                row.setTextViewText(R.id.value, r.value);
-                row.setTextViewText(R.id.change, r.change == null ? "" : Money.move(r.change));
-                row.setTextColor(R.id.change, c.getColor(r.change != null && r.change < 0 ? R.color.widget_down : R.color.widget_up));
-                v.addView(R.id.rows, row);
-            }
-        }
-        return v;
+    /** What a screen reader says: the picture's words. */
+    private static String said(Context c, Data.Card card) {
+        if (card.state == Data.Card.NO_WALLET) return c.getString(R.string.widget_none);
+        if (card.state == Data.Card.NO_DATA) return c.getString(R.string.widget_offline);
+        return c.getString(R.string.widget_wallet) + " " + card.value
+                + (card.change == null ? "" : ", " + (card.change < 0 ? "down " : "up ") + Money.percent(card.change) + " today");
     }
 }

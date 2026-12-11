@@ -9,6 +9,9 @@
     <string name="widget_none_words">Your balance shows here once you pick your wallet.</string>
     <string name="widget_offline">No connection</string>
     <string name="widget_offline_words">Your balance shows here when it\'s back.</string>
+    <string name="widget_send">Send</string>
+    <string name="widget_receive">Receive</string>
+    <string name="widget_swap">Swap</string>
     <string name="widget_linked">Your widget shows this wallet</string>
 
     <color name="widget_ink">#1A1C1A</color>
@@ -17,7 +20,7 @@
     <color name="widget_down">#E3302B</color>
     <color name="widget_top">#FFFFFF</color>
     <color name="widget_bottom">#EDEDEB</color>
-    <color name="widget_dot">#406B6E6B</color>
+    <color name="widget_line">#1A6B6E6B</color>
 
     <dimen name="widget_radius">22dp</dimen>
 </resources>
