@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets' words and colors. The colors are the site's (globals.css): paper, ink, green up, red down. -->
+<resources>
+    <string name="widget_balance">Balance</string>
+    <string name="widget_balance_words">Your wallet in dollars, with a graph.</string>
+    <string name="widget_wallet">Wallet</string>
+    <string name="widget_day">1D</string>
+    <string name="widget_none">Tap to set up</string>
+    <string name="widget_none_words">Your balance shows here once you pick your wallet.</string>
+    <string name="widget_offline">No connection</string>
+    <string name="widget_offline_words">Your balance shows here when it\'s back.</string>
+    <string name="widget_linked">Your widget shows this wallet</string>
+
+    <color name="widget_ink">#1A1C1A</color>
+    <color name="widget_muted">#6B6E6B</color>
+    <color name="widget_up">#179E3D</color>
+    <color name="widget_down">#E3302B</color>
+    <color name="widget_top">#FFFFFF</color>
+    <color name="widget_bottom">#EDEDEB</color>
+    <color name="widget_dot">#406B6E6B</color>
+
+    <dimen name="widget_radius">22dp</dimen>
+</resources>

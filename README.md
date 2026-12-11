@@ -1,14 +1,14 @@
 # Instant Wallet for Android
 
 The Android app for [Instant Wallet](https://instantwallet.io). It's the website in a Trusted Web Activity
-(the phone's Chrome, full screen, no URL bar), nothing more.
+(the phone's browser, full screen, no URL bar), plus home screen widgets.
 The website lives in [clawdbotatg/instant-wallet](https://github.com/clawdbotatg/instant-wallet). Ship changes there.
 The iPhone app: [clawdbotatg/instant-wallet-app](https://github.com/clawdbotatg/instant-wallet-app).
 
 Status: **builds and signs.** Not in the Play Store yet. See [PLAN.md](PLAN.md).
 
-- **Passkeys, camera, NFC cards** are Chrome's own. No native code, no bridge.
-- **Storage is shared with Chrome** on the same phone: a wallet saved in Chrome is there in the app.
+- **Passkeys, camera, NFC cards** are the browser's own. No native code for them, no bridge.
+- **Storage is the phone's default browser's** (Chrome; Samsung Internet on a Samsung): a wallet saved there is there in the app.
 - **No URL bar** only while the site serves `/.well-known/assetlinks.json` naming package `io.instantwallet`
   and the signing key's fingerprint. Both are required.
 
@@ -32,12 +32,27 @@ Then:
 
 ```
 set -a; . ~/.instant-wallet-android/keystore.env; set +a   # the keystore passwords
-bubblewrap update --skipVersionUpgrade     # makes the Android project from twa-manifest.json
-bubblewrap build --skipPwaValidation       # writes app-release-bundle.aab (Play) and app-release-signed.apk (a phone)
+./build.sh     # writes app-release-bundle.aab (Play) and app-release-signed.apk (a phone)
+adb install -r app-release-signed.apk
 ```
 
-`twa-manifest.json` is the only source. The Android project is generated and gitignored.
-Bump `appVersionCode` for every upload. The version name key is `appVersion`, not `appVersionName`.
+The Android project in this repo is the source. Bubblewrap made it once from `twa-manifest.json`;
+**never run `bubblewrap update` again**: it would write over the widgets.
+Bump `versionCode` in `app/build.gradle` for every upload.
+
+## Widgets
+
+`app/src/main/java/io/instantwallet/widget/`. They show things and open the app. They can't sign and hold no key.
+
+- **Balance**: the whole wallet in dollars, how it moved today, a graph. Wide, the three biggest coins too.
+  The same reads as the iPhone widgets: the site's `/api/portfolio?top=40` and `/api/price/history`.
+  Every 30 minutes at most, and two minutes after the app is opened.
+- **Which wallet:** the wallet lives in the browser, where the app can't look. With a widget on the home
+  screen the app opens the page with `?widget=<a number it made>&has=<the wallet the widget shows>`. The page
+  offers a green button, a link back: `instantwallet://wallet?ask=<that number>&address=0x…`
+  (`LinkActivity`; the page's side is `web/components/safe/AndroidWidget.tsx` in the site's repo).
+  Without the right number nothing changes, so no other site can point the widget at another wallet.
+- Not yet: one coin, hide my amounts, coin pictures, the Receive and Buttons widgets.
 
 ## Signing key
 

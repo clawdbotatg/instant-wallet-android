@@ -3,21 +3,15 @@
 *.jks
 *.p12
 keystore.properties
+local.properties
 
-# Bubblewrap output (rebuilt from twa-manifest.json)
-/app/
+# build output
 /build/
-/gradle/
+/app/build/
 /.gradle/
-/gradlew
-/gradlew.bat
-/build.gradle
-/settings.gradle
-/gradle.properties
-/manifest-checksum.txt
-/store_icon.png
 *.apk
 *.aab
 *.idsig
+/manifest-checksum.txt
+
 .DS_Store
-HANDOFF-*.md
