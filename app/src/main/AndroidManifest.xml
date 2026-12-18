@@ -182,6 +182,9 @@
             </intent-filter>
         </activity>
 
+        <!-- Test only (PLAN.md, Wedgie step 1). -->
+        <activity android:name=".wedgie.WedgieTest" android:exported="true" android:label="Wedgie test" />
+
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
 
         <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"

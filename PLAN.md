@@ -57,7 +57,7 @@ A page also can't write a file to the drive here, so the iPhone file trick needs
 
 So the app talks to the wedgie, and the page hands it the request by a link (like the widget link).
 
-- [ ] 1. Prove it: a test screen in the app takes the serial port and sends `hello`. A reply = go on.
+- [x] 1. Prove it (12-19: the wedgie answered hello in 0.2 s, firmware 0.3.92): a test screen in the app takes the serial port and sends `hello`. A reply = go on.
       No reply = try the drive from the app instead.
 - [ ] 2. `WedgieActivity`: opened by `instantwallet://wedgie?ask=<nonce>&line=<json>`. Shows "Check your wedgie",
       sends the line (in pieces if over 6 KB), waits up to 2 minutes for the signature.
