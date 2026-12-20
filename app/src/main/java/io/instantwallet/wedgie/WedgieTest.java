@@ -17,6 +17,13 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.content.ComponentName;
+import android.net.Uri;
+import androidx.browser.customtabs.CustomTabsCallback;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsIntent;
+import androidx.browser.customtabs.CustomTabsServiceConnection;
+import androidx.browser.customtabs.CustomTabsSession;
 
 import java.nio.charset.StandardCharsets;
 
@@ -39,7 +46,8 @@ public class WedgieTest extends Activity {
         s.addView(out);
         setContentView(s);
         usb = (UsbManager) getSystemService(USB_SERVICE);
-        start();
+        String pm = getIntent().getStringExtra("pm");
+        if (pm != null) channel(pm); else start();
     }
 
     void say(String line) {
@@ -110,4 +118,36 @@ public class WedgieTest extends Activity {
             c.close();
         }).start();
     }
+
+    // Test only: can the app and the page talk through the browser's message channel?
+    CustomTabsSession session;
+    CustomTabsServiceConnection conn;
+    void channel(String pkg) {
+        final Uri origin = Uri.parse("https://instantwallet.io");
+        conn = new CustomTabsServiceConnection() {
+            @Override public void onCustomTabsServiceConnected(ComponentName n, CustomTabsClient client) {
+                say("bound " + pkg);
+                client.warmup(0);
+                session = client.newSession(new CustomTabsCallback() {
+                    @Override public void onRelationshipValidationResult(int rel, Uri u, boolean ok, Bundle x) {
+                        say("relation " + rel + " " + u + " " + ok);
+                        say("request channel after " + session.requestPostMessageChannel(origin));
+                    }
+                    @Override public void onMessageChannelReady(Bundle x) {
+                        say("channel ready, post " + session.postMessage("hello from app", null));
+                    }
+                    @Override public void onPostMessage(String m, Bundle x) { say("page says: " + m); }
+                });
+                if (session == null) { say("no session"); return; }
+                say("validate " + session.validateRelationship(CustomTabsService_RELATION_USE_AS_ORIGIN, origin, null));
+                say("request channel " + session.requestPostMessageChannel(origin));
+                CustomTabsIntent t = new CustomTabsIntent.Builder(session).build();
+                t.intent.setPackage(pkg);
+                t.launchUrl(WedgieTest.this, Uri.parse("https://instantwallet.io/"));
+            }
+            @Override public void onServiceDisconnected(ComponentName n) { say("unbound"); }
+        };
+        say("bind " + CustomTabsClient.bindCustomTabsService(this, pkg, conn));
+    }
+    static final int CustomTabsService_RELATION_USE_AS_ORIGIN = 1;
 }

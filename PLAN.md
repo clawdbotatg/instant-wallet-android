@@ -59,6 +59,15 @@ So the app talks to the wedgie, and the page hands it the request by a link (lik
 
 - [x] 1. Prove it (12-19: the wedgie answered hello in 0.2 s, firmware 0.3.92): a test screen in the app takes the serial port and sends `hello`. A reply = go on.
       No reply = try the drive from the app instead.
+- How the page reaches the app (12-19, tried on the Galaxy):
+  - Page to app over a local connection (ws/fetch to 127.0.0.1): blocked by Samsung Internet (local network access).
+  - Browser message channel (postMessage, Custom Tabs): channel request says yes, but both Samsung Internet and
+    Chrome fail to check the site's asset links ("Digital Asset Links connection failed"), so it never opens.
+    The site now lists use_as_origin; Google's API says linked. Cause unknown.
+  - Next to try: the app shows the wallet in its own web view (like the iPhone app), with a JS bridge to the wedgie.
+    `WebTest` opens one with passkey support on; WebView 158 says it supports passkeys. Not yet tried:
+    a real passkey sign-in and PRF there. If that works, the page's wedgie code works unchanged.
+  - Fallback: links both ways (steps 2-4 below).
 - [ ] 2. `WedgieActivity`: opened by `instantwallet://wedgie?ask=<nonce>&line=<json>`. Shows "Check your wedgie",
       sends the line (in pieces if over 6 KB), waits up to 2 minutes for the signature.
 - [ ] 3. Back to the page: reopen the wallet with the answer in the link. The page parks the send before

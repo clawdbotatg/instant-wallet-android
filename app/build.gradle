@@ -209,5 +209,6 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     
         implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+        implementation 'androidx.webkit:webkit:1.14.0'
     
 }

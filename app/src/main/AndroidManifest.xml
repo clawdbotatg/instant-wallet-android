@@ -184,6 +184,9 @@
 
         <!-- Test only (PLAN.md, Wedgie step 1). -->
         <activity android:name=".wedgie.WedgieTest" android:exported="true" android:label="Wedgie test" />
+        <activity android:name=".wedgie.WebTest" android:exported="true" android:label="Web test" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <!-- The browser binds to this to carry messages between the app and the page. -->
+        <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
 
